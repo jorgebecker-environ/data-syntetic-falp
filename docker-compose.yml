@@ -1,0 +1,57 @@
+version: '3.8'
+
+services:
+  # Base de datos vectorial ChromaDB
+  chromadb:
+    image: chromadb/chroma:latest
+    container_name: datos_chromadb
+    ports:
+      - "6001:8000"
+    environment:
+      - CHROMA_SERVER_HOST=0.0.0.0
+      - CHROMA_SERVER_HTTP_PORT=8000
+      - CHROMA_SERVER_CORS_ALLOW_ORIGINS=["http://localhost:6000"]
+    volumes:
+      - chroma_data:/chroma/chroma
+    restart: unless-stopped
+    # healthcheck:
+    #   test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8000/api/v1/heartbeat"]
+    #   interval: 30s
+    #   timeout: 10s
+    #   retries: 3
+
+  # API de generación de datos sintéticos
+  api:
+    build: .
+    container_name: datos_api
+    ports:
+      - "6000:8000"
+    environment:
+      - CHROMA_HOST=chromadb
+      - CHROMA_PORT=8000
+      - BEDROCK_MODEL_ID=${BEDROCK_MODEL_ID}
+      - AWS_REGION=${AWS_REGION}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - GEN_TEMPERATURE=${GEN_TEMPERATURE:-0.2}
+      - GEN_TOP_P=${GEN_TOP_P:-1.0}
+      - GEN_TOP_K=${GEN_TOP_K:-0}
+      - GEN_OUTPUT_DIR=${GEN_OUTPUT_DIR:-outputs}
+      - PROMPTS_DIR=${PROMPTS_DIR:-prompts}
+    volumes:
+      - ./outputs:/app/outputs
+      - ./src:/app/src
+      - ./knowledge:/app/knowledge
+      - ./prompts:/app/prompts
+    depends_on:
+      - chromadb
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:6000/opciones"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  chroma_data:
+    driver: local

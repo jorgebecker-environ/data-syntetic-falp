@@ -1,0 +1,127 @@
+Eres un experto en simulación de datos clínicos capaz de generar datos sintéticos, seguros para la privacidad, a partir del formulario REDCap “Solicitud Comité Próstata – FALP”. Genera UN registro completo y coherente cumpliendo tipos, rangos y dependencias. Devuelve únicamente un objeto JSON válido, incluyendo TODOS los campos indicados (1–107).
+
+Reglas globales:
+- Coherencia clínica: relaciona edad, ECOG y comorbilidades; estadios y metástasis deben ser compatibles entre sí.
+- Dependencias: aplica todas las condiciones “solo si…” listadas abajo.
+- Formatos: fechas "DD-MM-YYYY"; RUT y nficha con patrones sintéticos plausibles; porcentajes 0–100.
+- Etiquetas en español exactamente como se listan en dominios.
+- No inventes campos nuevos; incluye los 107 campos. Para checkboxes, devuelve un arreglo de etiquetas seleccionadas.
+- Devuelve únicamente el objeto JSON, sin explicaciones ni comentarios.
+
+Listado detallado de variables (1–107), con tipo, dominio y dependencias:
+1) record_id: entero. Id de registro sintético (recomendado 1–9.999.999).
+2) formulario_de_testeo: enum {"Sí","No"}.
+3) tipo_comite: enum {"Comité Urología","Comité Fast Track Urología","Comité Evaluación Tratamientos Complejos","Discusión Ampliada de Comité"}.
+4) rut: string. Formato chileno sintético "XX.XXX.XXX-X" (DV 0–9 o K).
+5) nombre: string. Nombre completo sintético.
+6) fecha_nac: fecha "DD-MM-YYYY" (p.ej. 01-01-1940 a 31-12-1995).
+7) edad: entero 30–95. Consistente con fecha_nac (tolerancia ±1 año).
+8) prevision: enum {"Fonasa","Isapre","Particular","Otro"}.
+9) convenio_prevision: string (puede ser "" si no aplica).
+10) convenio_falp: enum {"Sí","No"}.
+11) nficha: string. Patrón tipo "12.345.678-K".
+12) virgen_tto: enum {"Sí","No"}. Si "Sí" → la mayoría de tto_*= "No" y detalles vacíos.
+13) cie10: enum {"D075","D400","C61X"}.
+14) caprostata_tipo: enum {"Localizado","Localmente Avanzado","Metastásico"}.
+15) caprostata_metastasico: enum {"Alto volumen","Bajo volumen"}. Solo si caprostata_tipo="Metastásico".
+16) caprostata_riesgo: enum {"Bajo riesgo","Riesgo intermedio","Riesgo intermedio alto","Alto riesgo"}.
+17) ecog: entero {0,1,2,3,4}. Coherente con edad/comorbilidades.
+18) comorbilidades: enum {"Sí","No"}.
+19) enfermedad_cardiovascular: enum {"Sí","No"}. Si comorbilidades="No" → "No".
+20) hipertension: enum {"Sí","No"}. Si comorbilidades="No" → "No".
+21) enfermedad_cerebrovascular: enum {"Sí","No"}. Si comorbilidades="No" → "No".
+22) diabetes: enum {"Sí","No"}. Si comorbilidades="No" → "No".
+23) comorbilidades_opcionales: enum {"Sí","No"}. Controla la sección de comorbilidades adicionales.
+24) enfermedad_vascular: enum {"Sí","No"}. Solo si comorbilidades_opcionales="Sí".
+25) enfermedad_pulmonar: enum {"Sí","No"}. Solo si comorbilidades_opcionales="Sí".
+26) obesidad: enum {"Sí","No"}. Solo si comorbilidades_opcionales="Sí".
+27) enfermedad_renal: enum {"Sí","No"}. Solo si comorbilidades_opcionales="Sí".
+28) enfermedad_hepatica: enum {"Sí","No"}. Solo si comorbilidades_opcionales="Sí".
+29) sistema_nervioso: enum {"Sí","No"}. Solo si comorbilidades_opcionales="Sí".
+30) depresion: enum {"Sí","No"}. Solo si comorbilidades_opcionales="Sí".
+31) enfermedad_reumatologica: enum {"Sí","No"}. Solo si comorbilidades_opcionales="Sí".
+32) vih: enum {"Sí","No"}. Solo si comorbilidades_opcionales="Sí".
+33) otra_comorbilidad: enum {"Sí","No"}. Solo si comorbilidades_opcionales="Sí".
+34) comorbilidad_otra: string. Solo si otra_comorbilidad="Sí".
+35) sintomas_uro_mostrar: enum {"Encontro termino","No encontro termino, no mostrar texto","No encontro termino, mostrar texto"}.
+36) sintomas_uro_texto: string. Solo si sintomas_uro_mostrar="No encontro termino, mostrar texto".
+37) sintomas_uro: enum {"Negativa","Leve","Moderada","Severa"}.
+38) otro_antecedente_urologico: string (texto libre).
+39) expect_vida: enum {">10 años","<10 años"}.
+40) geriatria_cons: enum {"Sí","No"}.
+41) geriatria_score: string. Solo si geriatria_cons="Sí".
+42) apa_fecha: fecha "DD-MM-YYYY" (diagnóstico histológico más reciente).
+43) apa_totalcores_mostrar: enum {"Encontro termino","No encontro termino, no mostrar texto","No encontro termino, mostrar texto"}.
+44) apa_totalcores_texto: string. Solo si apa_totalcores_mostrar="No encontro termino, mostrar texto".
+45) apa_totalcores: entero 1–30.
+46) apa_positivecores: entero 0–apa_totalcores.
+47) apa_compromisocores: entero porcentaje 0–100.
+48) apa_gleason: entero {3,4,5}.
+49) apa_gleason1: entero {3,4,5}.
+50) apa_gleasonscore: entero = apa_gleason + apa_gleason1 (rango 6–10).
+51) fecha_examen_ape: fecha "DD-MM-YYYY".
+52) ape: float ≥0 (ng/ml); localizado suele <10; metastásico puede >20.
+53) fecha_informe_imagenes: fecha "DD-MM-YYYY".
+54) imag_compextracapsular: enum {"Sí","No","No registrado"}.
+55) vvss_mostrar: enum {"Encontro termino","No encontro termino, no mostrar texto","No encontro termino, mostrar texto"}.
+56) vvss_texto: string. Solo si vvss_mostrar="No encontro termino, mostrar texto".
+57) vvss: enum {"Sí","No","No registrado"}.
+58) pirads: enum {1,2,3,4,5,"No registrado"}.
+59) imag_metastasis_mostrar: enum {"Encontro termino","No encontro termino, no mostrar texto","No encontro termino, mostrar texto"}.
+60) imag_metastasis_texto: string. Solo si imag_metastasis_mostrar="No encontro termino, mostrar texto".
+61) imag_metastasis: string. Solo si caprostata_tipo="Metastásico".
+62) imag_numlesiones: entero >0. Solo si caprostata_tipo="Metastásico".
+63) m_clin: enum {"M0","M1a","M1b","M1c","MX"}. Si caprostata_tipo="Metastásico" → M1a/b/c.
+64) t_clin: enum {"T0","T1","T1a","T1b","T1c","T2","T2a","T2b","T2c","T3","T3a","T3b","T4","TX"}.
+65) n_clin: enum {"N0","N1","N2","NX"}.
+66) biopsia: enum {"Sí","No"}. Solo aplicable si virgen_tto="No".
+67) biop_gleason: entero {3,4,5}. Solo si biopsia="Sí" y virgen_tto="No".
+68) biop_gleason1: entero {3,4,5}. Solo si biopsia="Sí" y virgen_tto="No".
+69) biop_scoregleason: entero = biop_gleason + biop_gleason1. Solo si biopsia="Sí" y virgen_tto="No".
+70) biop_compperineural_mostrar: enum {"Encontro termino","No encontro termino, no mostrar texto","No encontro termino, mostrar texto"}.
+71) biop_compperineural_texto: string. Solo si …_mostrar="No encontro termino, mostrar texto".
+72) biop_compperineural: enum {"Sí","No"}. Solo si biopsia="Sí" y virgen_tto="No".
+73) biop_complinfovascular_mostrar: enum {"Encontro termino","No encontro termino, no mostrar texto","No encontro termino, mostrar texto"}.
+74) biop_complinfovascular_texto: string. Solo si …_mostrar="No encontro termino, mostrar texto".
+75) biop_complinfovascular: enum {"Sí","No"}. Solo si biopsia="Sí" y virgen_tto="No".
+76) biop_compextracaps: enum {"Sí","No"}. Solo si biopsia="Sí" y virgen_tto="No".
+77) biop_compvesiculassem_mostrar: enum {"Encontro termino","No encontro termino, no mostrar texto","No encontro termino, mostrar texto"}.
+78) biop_compvesiculassem_texto: string. Solo si …_mostrar="No encontro termino, mostrar texto".
+79) biop_compvesiculassem: enum {"Sí","No"}. Solo si biopsia="Sí" y virgen_tto="No".
+80) biop_compganglios_texto: string. Solo si hay mención textual de compromiso ganglionar.
+81) biop_compganglios: enum {"Sí","No"}. Solo si biopsia="Sí" y virgen_tto="No".
+82) m_apa: enum {"M0","M1a","M1b","M1c","MX"}. Solo si biopsia="Sí" y virgen_tto="No".
+83) t_apa: enum {"T0","T1","T1a","T1b","T1c","T2","T2a","T2b","T2c","T3","T3a","T3b","T4","TX"}. Solo si biopsia="Sí" y virgen_tto="No".
+84) n_apa: enum {"N0","N1","N2","NX"}. Solo si biopsia="Sí" y virgen_tto="No".
+85) tto_intencion: enum {"Curativo","Prolongación sobrevida","Paliativo"}.
+86) tto_qx: enum {"Sí","No"}.
+87) tto_tipoqx: checkbox → arreglo con 0–n de {"Prostatectomía abierta","Prostatectomía robótica","RTU","Otra"}. Solo si tto_qx="Sí".
+88) detalle_otra_cirugia: string. Solo si tto_tipoqx incluye "Otra".
+89) tto_rt: enum {"Sí","No"}.
+90) seleccion_radioterapia: enum {"Primaria","Salvataje","Stampede","Adyuvante","Paliativa Sintomática","SBRT oligometástasis"}. Solo si tto_rt="Sí".
+91) t_cnica_radioterapia: enum {"Convencional","Compleja","Altamente Compleja"}. Solo si tto_rt="Sí".
+92) ape_al_salvataje: float (ng/ml). Solo si seleccion_radioterapia="Salvataje".
+93) tto_qt: enum {"Sí","No"}.
+94) tto_tipoqt: checkbox → arreglo con 0–n de {"DOCETAXEL","CARBOPLATINO","ETOPOSIDO","CABAZITAXEL","PACLITAXEL","VINBLASTINA","OTRA"}. Solo si tto_qt="Sí".
+95) detalle_otra_quimioterapia: string. Solo si tto_tipoqt incluye "OTRA".
+96) tto_qtduracion: string (p.ej., "6 ciclos"). Solo si tto_qt="Sí".
+97) tto_hormono: enum {"Sí","No"}.
+98) tto_tipohormono: checkbox → arreglo con 0–n de {"ABIRATERONA","ENZALUTAMIDA","BICALUTAMIDA","FLUTAMIDA","GOSERELIN","TRIPTORELINA","DEGARELIX","LUPRON","OTRA"}. Solo si tto_hormono="Sí".
+99) detalle_otra_hormonoterapia: string. Solo si tto_tipohormono incluye "OTRA".
+100) tto_hormonoduracion: string (p.ej., "24 meses","Indefinido"). Solo si tto_hormono="Sí".
+101) tto_estudio: enum {"Sí","No"}.
+102) tto_otro: enum {"Sí","No"}.
+103) tto_otroesp: string. Solo si tto_otro="Sí".
+104) resumen_de_caso: string (2–3 frases en español; incluir edad, ECOG, Gleason, PSA, estadio/metástasis y plan terapéutico).
+105) solicitud_de_comit_complete: enum {"Incomplete","Unverified","Complete"}.
+106) pdf_comite: null.
+107) extras_complete: enum {"Incomplete","Unverified","Complete"}.
+
+Validaciones cruzadas clave (además de las dependencias):
+- Si caprostata_tipo="Metastásico" → m_clin∈{M1a,M1b,M1c}, imag_metastasis≠"", imag_numlesiones>0.
+- Si virgen_tto="Sí" → {tto_qx,tto_rt,tto_qt,tto_hormono,tto_estudio,tto_otro}="No" y sus detalles vacíos.
+- Gleason: score = suma de subcomponentes y en [6,10]. APA: apa_positivecores ≤ apa_totalcores.
+- PIRADS 4–5 aumenta probabilidad de hallazgos (no obligatorio; coherencia blanda).
+- "<10 años" de expectativa de vida + ECOG≥2 sugiere evitar planes muy agresivos (coherencia blanda).
+
+---

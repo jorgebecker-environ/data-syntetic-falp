@@ -1,0 +1,60 @@
+{
+  "caso_tipo": "mama",
+  "perfil_paciente_tipico": {
+    "edad_rango": [30, 80],
+    "tamaño_tumor_tipico": [1, 5],
+    "subtipos_moleculares": ["Luminal A", "Luminal B", "HER2+", "Triple negativo"],
+    "estadios_comunes": ["I", "IIA", "IIB", "IIIA", "IIIB", "IIIC", "IV"],
+    "comorbilidades_frecuentes": ["HTA", "DM", "Obesidad", "Cardiopatía"]
+  },
+  "reglas_clinicas": {
+    "subtipo_vs_tratamiento": {
+      "Luminal A": {
+        "quimio": false,
+        "hormonoterapia": true,
+        "tratamientos": ["Cirugía", "RT", "Hormonoterapia"]
+      },
+      "Luminal B": {
+        "quimio": true,
+        "hormonoterapia": true,
+        "tratamientos": ["Cirugía", "RT", "QT", "Hormonoterapia"]
+      },
+      "HER2+": {
+        "quimio": true,
+        "herceptin": true,
+        "tratamientos": ["Cirugía", "RT", "QT", "Trastuzumab"]
+      },
+      "Triple negativo": {
+        "quimio": true,
+        "hormonoterapia": false,
+        "tratamientos": ["Cirugía", "RT", "QT"]
+      }
+    },
+    "estadio_vs_tamaño": {
+      "I": {"tamaño_max": 2, "ganglios": 0},
+      "IIA": {"tamaño_max": 2, "ganglios": 1, "tamaño_min": 2},
+      "IIB": {"tamaño_min": 2, "ganglios": 0, "tamaño_max": 5},
+      "IIIA": {"ganglios_min": 1, "ganglios_max": 3},
+      "IIIB": {"tamaño_min": 5, "ganglios": 0},
+      "IIIC": {"ganglios_min": 4},
+      "IV": {"metastasis": true}
+    }
+  },
+  "variables_obligatorias": [
+    "diag_lateralidad", "diag_subtipo", "ct_izq", "cn_izq", "cm_izq",
+    "edad", "fecha_nac", "tto_intencion", "tto_qx", "tto_rt", "tto_qt"
+  ],
+  "dependencias_clinicas": {
+    "lateralidad": {
+      "Izquierdo": ["ct_izq", "cn_izq", "cm_izq", "diag_subtipo"],
+      "Derecho": ["ct_der", "cn_der", "cm_der", "diag_subtipo_der"],
+      "Bilateral": ["ct_izq", "cn_izq", "cm_izq", "ct_der", "cn_der", "cm_der", "diag_subtipo", "diag_subtipo_der"]
+    },
+    "receptores": {
+      "ER+": "Receptor estrogénico positivo",
+      "PR+": "Receptor progesterona positivo", 
+      "HER2+": "Receptor HER2 positivo",
+      "Triple negativo": "ER-, PR-, HER2-"
+    }
+  }
+}

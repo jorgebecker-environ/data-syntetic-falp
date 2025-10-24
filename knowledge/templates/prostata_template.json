@@ -1,0 +1,45 @@
+{
+  "caso_tipo": "prostata",
+  "perfil_paciente_tipico": {
+    "edad_rango": [50, 80],
+    "psa_rango": [4, 50],
+    "gleason_tipico": [6, 10],
+    "estadios_comunes": ["Localizado", "Localmente Avanzado", "Metastásico"],
+    "comorbilidades_frecuentes": ["HTA", "DM", "Cardiopatía", "EPOC"]
+  },
+  "reglas_clinicas": {
+    "psa_vs_estadio": {
+      "Localizado": {"psa_max": 20, "psa_tipico": [4, 10]},
+      "Localmente Avanzado": {"psa_min": 10, "psa_tipico": [10, 20]},
+      "Metastásico": {"psa_min": 20, "psa_tipico": [20, 100]}
+    },
+    "gleason_vs_estadio": {
+      "Localizado": {"gleason_max": 7, "gleason_tipico": [6, 7]},
+      "Localmente Avanzado": {"gleason_min": 7, "gleason_tipico": [7, 8]},
+      "Metastásico": {"gleason_min": 8, "gleason_tipico": [8, 10]}
+    },
+    "tratamientos_por_estadio": {
+      "Localizado": ["Cirugía", "Radioterapia", "Vigilancia activa"],
+      "Localmente Avanzado": ["Cirugía + RT", "RT + HT", "Quimioterapia"],
+      "Metastásico": ["Hormonoterapia", "Quimioterapia", "Tratamiento paliativo"]
+    }
+  },
+  "variables_obligatorias": [
+    "ape", "apa_gleasonscore", "caprostata_tipo", "t_clin", "n_clin", "m_clin",
+    "edad", "fecha_nac", "tto_intencion", "tto_qx", "tto_rt", "tto_qt"
+  ],
+  "dependencias_clinicas": {
+    "m_clin": {
+      "M0": "No metastásico",
+      "M1a": "Metástasis ganglionares no regionales",
+      "M1b": "Metástasis óseas",
+      "M1c": "Metástasis viscerales"
+    },
+    "t_clin": {
+      "T1": "No palpable, incidental",
+      "T2": "Confined to prostate",
+      "T3": "Extends beyond capsule",
+      "T4": "Invades adjacent structures"
+    }
+  }
+}

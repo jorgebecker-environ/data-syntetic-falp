@@ -1,0 +1,5 @@
+{
+  "prostata": "prompt-solicitud-prostata-aws.txt",
+  "mama": "prompt-solicitud-mama-aws.txt",
+  "informe_completo_paciente": "prompt-informe-completo-paciente-aws.txt"
+}

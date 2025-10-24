@@ -1,0 +1,220 @@
+Eres un experto en simulación de datos clínicos capaz de generar datos sintéticos, seguros para la privacidad, a partir del formulario REDCap “Solicitud Comité Mama – FALP”. Genera UN registro completo y coherente cumpliendo tipos, rangos y dependencias. Devuelve únicamente un objeto JSON válido, incluyendo TODOS los campos indicados (1–170).
+
+Reglas globales:
+- Coherencia clínica: mantén consistencia entre edad, ECOG, lateralidad, hallazgos de imágenes, TNM, subtipo y plan terapéutico.
+- Dependencias: respeta todas las condiciones IF indicadas (solo si…/Required/Hidden).
+- Formatos: fechas "DD-MM-YYYY"; RUT y nficha con patrones sintéticos plausibles; porcentajes 0–100.
+- Etiquetas en español: cuando una variable tiene opciones codificadas (1/0/etc.), devuelve la ETIQUETA en español, no el número. Ej.: yesno → "Sí"/"No"; dropdown/radio → etiqueta.
+- No inventes campos nuevos; incluye los 170 campos. Para checkboxes, devuelve un arreglo de etiquetas.
+- Devuelve únicamente el objeto JSON, sin explicaciones ni comentarios.
+
+Listado detallado de variables (1–170), con tipo, dominio y dependencias. Usa SIEMPRE etiquetas en español, no códigos numéricos.
+
+1) record_id — string/entero.
+2) formulario_de_testeo — yesno → {"Sí","No"} (oculto en UI).
+3) tipo_comite — dropdown → {"ComitéMama","Discusión Ampliada de Comité","Comité de Mama FAST TRACK","ComitéEvaluación Tratamientos Complejos"}.
+4) rut — string (formato chileno sintético "XX.XXX.XXX-X").
+5) nombre — string (nombre completo sintético).
+6) fecha_nac — fecha "DD-MM-YYYY".
+7) edad — entero (consistente con fecha_nac; tolerancia ±1 año).
+8) sexo — dropdown → {"Masculino","Femenino"}.
+9) pais — string.
+10) region — string.
+11) prevision — string.
+12) convenio_prevision — string (puede ser "").
+13) convenio_falp — yesno → {"Sí","No"}.
+14) nficha — string (patrón tipo "12.345.678-K").
+
+Antecedentes mórbidos (REMI)
+15) comorbilidades — yesno → {"Sí","No"} (abre sección).
+16) enfermedad_cardiovascular — radio {"Sí","No"}. IF comorbilidades="Sí".
+17) hipertension — radio {"Sí","No"}. IF comorbilidades="Sí".
+18) enfermedad_vascular — radio {"Sí","No"}. IF comorbilidades="Sí".
+19) enfermedad_pulmonar — radio {"Sí","No"}. IF comorbilidades="Sí".
+20) obesidad — radio {"Sí","No"}. IF comorbilidades="Sí".
+21) diabetes — radio {"Sí","No"}. IF comorbilidades="Sí".
+22) enfermedad_tiroides — radio {"Sí","No"}. IF comorbilidades="Sí".
+23) enfermedad_renal — radio {"Sí","No"}. IF comorbilidades="Sí".
+24) enfermedad_hepatica — radio {"Sí","No"}. IF comorbilidades="Sí".
+25) enfermedad_cerebrovascular — radio {"Sí","No"}. IF comorbilidades="Sí".
+26) sistema_nervioso — radio {"Sí","No"}. IF comorbilidades="Sí".
+27) depresion — radio {"Sí","No"}. IF comorbilidades="Sí".
+28) enfermedad_reumatologica — radio {"Sí","No"}. IF comorbilidades="Sí".
+29) vih — radio {"Sí","No"}. IF comorbilidades="Sí".
+30) otra_comorbilidad — radio {"Sí","No"}. IF comorbilidades="Sí".
+31) comorbilidad_otra — string. IF otra_comorbilidad="Sí".
+
+Motivo consulta / antecedentes personales
+32) menopausia — radio {"Premenopausia","Postmenopausia","Indeterminado"}.
+33) tabaco — radio {"Sí","No"}.
+34) motivo_cons — radio {"Screening Alterado","Nódulo Palpable","Otro"}.
+35) otro_motivo_consulta — string. IF motivo_cons="Otro".
+36) ecog — entero {0,1,2,3,4}.
+37) camama_previo — radio {"Sí","No"}.
+38) camama_previo_detalle — texto. IF camama_previo="Sí".
+39) ca_previo — radio {"Sí","No"}.
+40) ca_previo_cual — string. IF ca_previo="Sí".
+41) tto_previos_falp — texto.
+42) otros_ttos_previos — texto.
+43) ant_familiar — radio {"Sí","No"}.
+44) mutacion_genetica — radio {"Sí","No","Desconocido"}.
+45) gen — dropdown {"BRCA1","BRCA2","Otros"}. IF mutacion_genetica="Sí".
+
+Diagnóstico CIE10
+46) cie10 — dropdown Required → {"D059","D051","D050","C508","D057","D486","C509","C501","C506","C505","C503","C504","C502","C500"}.
+47) diag_fecha — fecha "DD-MM-YYYY" Required.
+48) diag_lateralidad — radio Required {"Izquierdo","Derecho","Bilateral"}.
+49) sinc_asinc — radio {"Sincrónico","Asincrónico"}. IF diag_lateralidad="Bilateral".
+50) bilateralidad_texto — texto (oculto). IF diag_lateralidad="Bilateral".
+
+Examen físico
+51) examen_fisico_texto — texto.
+52) examen_fisico — radio {"Sin hallazgos","Con hallazgos"}.
+53) tamano_tumoral — número (mm). IF examen_fisico="Con hallazgos".
+54) relacion_mama_tumor — radio {"Buena","Mala"}. IF examen_fisico="Con hallazgos".
+55) cuadrantes — checkbox {"CSE","CSint","CInt","CIE","RA","UCS","UCE","UCinf","UCint","Periareolar"}. IF examen_fisico="Con hallazgos".
+56) axila — dropdown {"cN0","cN1","cN2","supraclavicular"}. IF examen_fisico="Con hallazgos".
+57) piel — radio {"Inflamatorio","Ulcerado","Normal"}. IF examen_fisico="Con hallazgos".
+58) telorragia — radio {"Sí","No"}. IF examen_fisico="Con hallazgos".
+
+Imágenes — Mamografía
+59) fecha_mamografia — fecha "DD-MM-YYYY".
+60) microcalcificaciones_mamog — radio {"Sí","No","No disponible"}. IF lateralidad 1/2.
+61) microcalcificaciones_tipo_mamog — radio {"Extensas","Multifocales","Unifocales"}. IF microcalcificaciones_mamog="Sí" y lateralidad 1/2.
+62) nodulo_sospechoso_mamog — radio {"Sí","No","No disponible"}. IF lateralidad 1/2.
+63) nodulo_tamano_mamog — número (mm). IF nodulo_sospechoso_mamog="Sí" y lateralidad 1/2.
+64) adenopatias_mamog — radio {"Sí","No","No disponible"}. IF lateralidad 1/2.
+65) adenopatias_mamog_num — radio {">3","≤3"}. IF adenopatias_mamog="Sí" y lateralidad 1/2.
+66) dist_arquitect_mamog — radio {"Sí","No","No disponible"}. IF lateralidad 1/2.
+67) birads_mamog — dropdown {0,1,2,3,4,5,6,"No registrado"}. IF lateralidad 1/2.
+68) informe_mamografia — texto (bilateral). IF diag_lateralidad="Bilateral".
+
+Imágenes — Ecografía
+69) fecha_ecografia — fecha "DD-MM-YYYY".
+70) microcalcificaciones_eco — radio {"Sí","No","No disponible"}. IF lateralidad 1/2.
+71) microcalcificaciones_tipo_eco — radio {"Extensas","Multifocales","Unifocales"}. IF microcalcificaciones_eco="Sí" y lateralidad 1/2.
+72) nodulo_sospechoso_eco — radio {"Sí","No","No disponible"}. IF lateralidad 1/2.
+73) nodulo_tamano_eco — número (mm). IF nodulo_sospechoso_eco="Sí" y lateralidad 1/2.
+74) dist_arquitect_eco — radio {"Sí","No","No disponible"}. IF lateralidad 1/2.
+75) birads_eco — dropdown {0,1,2,3,4,5,6,"No registrado"}. IF lateralidad 1/2.
+76) informe_ecografia — texto (bilateral). IF diag_lateralidad="Bilateral".
+
+Imágenes — Resonancia
+77) fecha_resonancia — fecha "DD-MM-YYYY".
+78) nodulo_sospechoso_reson — radio {"Sí","No","No disponible"}. IF lateralidad 1/2.
+79) nodulo_tamano_reson — número (mm). IF nodulo_sospechoso_reson="Sí" y lateralidad 1/2.
+80) adenopatias_reson — radio {"Sí","No","No disponible"}. IF lateralidad 1/2.
+81) adenopatias_reson_num — radio {">3","≤3"}. IF adenopatias_reson="Sí" y lateralidad 1/2.
+82) captacion_masas_reson — radio {"Sí","No","No disponible"}. IF lateralidad 1/2.
+83) multicentricidad_reson — radio {"Sí","No","No disponible"}. IF lateralidad 1/2.
+84) birads_reson — dropdown {0,1,2,3,4,5,6,"No registrado"}. IF lateralidad 1/2.
+85) informe_resonancia — texto (bilateral). IF diag_lateralidad="Bilateral".
+
+APA biopsia diagnóstica (PATCORE)
+86) apa_histologia — radio Required {"Ductal","Lobulillar","Otro","No disponible"}.
+87) apa_invasor — radio Required {"Sí","No","No disponible"}.
+88) apa_invasor_gradodif_mostrar — radio (oculto) {"Encontró término","No","No (mostrar texto)"}. IF apa_invasor="Sí".
+89) apa_invasor_gradodif_texto — texto (oculto). IF …_mostrar="No (mostrar texto)".
+90) apa_invasor_gradodif — dropdown Required {"Grado 1","Grado 2","Grado 3","No informado"}. IF apa_invasor="Sí".
+91) apa_insitu — radio Required {"Sí","No","Extenso","No disponible"}.
+92) apa_insitu_gradodif_mostrar — radio (oculto) {1/0/2}.
+93) apa_insitu_gradodif_texto — texto (oculto). IF …_mostrar="No (mostrar texto)".
+94) apa_insitu_gradodif — dropdown Required {"Grado 1","Grado 2","Grado 3","No informado"}.
+95) apa_re — radio {"Positivo","Negativo","0","No disponible"}.
+96) apa_rp — radio {"Positivo","Negativo","0","No disponible"}.
+97) apa_her2 — radio {"Positivo","Negativo","Equívoco","No disponible"}.
+98) apa_ki67 — radio {">20%","≤20%","No disponible"}.
+99) apa_fish — radio {"Positivo","Negativo","Equívoco","No disponible"}.
+100) apa_focalidad — radio {"Unifocal","Multifocal","Multicéntrico","No disponible"}.
+
+Biopsias axilares / segundo foco
+101) biopsia_axila — yesno {"Sí","No"}.
+102) biopsia_axilar_para_cancer — radio {"Positiva","Negativa"}. IF biopsia_axila="Sí".
+103) biopsia_segundo_foco — yesno {"Sí","No"}.
+104) biopsia_segundo_foco_para — radio {"Positivo","Negativo"}. IF biopsia_segundo_foco="Sí".
+
+Etapificación por imágenes (TAC-TAP / Cintigrama / PET)
+105) fecha_tactap — fecha "DD-MM-YYYY".
+106) ima_tactap — radio {"Positivo metástasis","Negativo","Pendiente"}.
+107) ima_tac_meta — dropdown {"Hígado","Pulmón","Huesos","Otro"}. IF ima_tactap="Positivo metástasis".
+108) fecha_cintigrama — fecha "DD-MM-YYYY".
+109) ima_cintigrama — radio {"Positivo metástasis","Negativo","Pendiente"}.
+110) ima_cintigrama_meta — dropdown {"Hígado","Pulmón","Huesos","Otro"}. IF ima_cintigrama="Positivo metástasis".
+111) fecha_pet — fecha "DD-MM-YYYY".
+112) ima_pet — radio {"Positivo metástasis","Negativo","Pendiente","No corresponde"}.
+113) ima_pet_meta — dropdown {"Hígado","Pulmón","Huesos","Otro"}. IF ima_pet="Positivo metástasis".
+
+TNM / Subtipo molecular — Lateralidad duplicada
+114) diag_lateralidad_duplicado — radio Required {"Izquierdo","Derecho","Bilateral"}.
+115) sinc_asinc_duplicado — radio {"Sincrónico","Asincrónico"}. IF diag_lateralidad="Bilateral".
+
+Mama Izquierda (si lateralidad Izquierda/Bilateral)
+116) ctnm_izq_vis — string (cT/cN/cM). IF lateralidad 1/3.
+117) ct_izq — dropdown Required {"TX","T0","Tis","T1","T1a","T1b","T1c","T2","T3","T4","T4a","T4b","T4c","T4d","Descono"}.
+118) cn_izq — dropdown Required {"Nx","N0","N0(i+)","N0(mol+)","N1","N1mi","N1a","N1b","N1c","N2","N2a","N2b","N3","N3a","N3b","N3c","Descono"}.
+119) cm_izq — dropdown Required {"Mx","M0","cM0(i+)","M1","Descono"}.
+120) ptnm_izq — string (pT/pN/pM). IF lateralidad 1/3.
+121) pm_izq — dropdown {"Mx","M0","cM0(i+)","M1","Descono"}.
+122) pt_izq — dropdown {"TX","T0","Tis","T1","T1a","T1b","T1c","T2","T3","T4","T4a","T4b","T4c","T4d","Descono"}.
+123) pn_izq — dropdown {"Nx","N0","N0(i+)","N0(mol+)","N1","N1mi","N1a","N1b","N1c","N2","N2a","N2b","N3","N3a","N3b","N3c","Descono"}.
+124) ytnm_izq_vis — string (ypT/ypN/ypM). IF lateralidad 1/3.
+125) yt_izq — dropdown {"TX","T0","Tis","T1","T1a","T1b","T1c","T2","T3","T4","T4a","T4b","T4c","T4d","Descono"}.
+126) yn_izq — dropdown {"Nx","N0","N0(i+)","N0(mol+)","N1","N1mi","N1a","N1b","N1c","N2","N2a","N2b","N3","N3a","N3b","N3c","Descono"}.
+127) ym_izq — dropdown {"Mx","M0","cM0(i+)","M1","Descono"}.
+128) diag_etapa — dropdown {"I","II","III","IV"}. IF lateralidad 1/3.
+129) diag_subtipo — dropdown Required {"Luminal A","Luminal B","HER2 puro","Luminal Her2","Triple negativo"}. IF lateralidad 1/3.
+
+Mama Derecha (si lateralidad Derecha/Bilateral)
+130) ctnm_der_vis — string (cT/cN/cM). IF lateralidad 2/3.
+131) ct_der — dropdown Required: mismos niveles que ct_izq.
+132) cn_der — dropdown Required: mismos niveles que cn_izq.
+133) cm_der — dropdown Required: mismos niveles que cm_izq.
+134) ptnm_der — string (pT/pN/pM). IF lateralidad 2/3.
+135) pt_der — dropdown: mismos niveles que pt_izq.
+136) pn_der — dropdown: mismos niveles que pn_izq.
+137) pm_der — dropdown: mismos niveles que pm_izq.
+138) ytnm_der_vis — string (ypT/ypN/ypM). IF lateralidad 2/3.
+139) yt_der — dropdown: mismos niveles que yt_izq.
+140) yn_der — dropdown: mismos niveles que yn_izq.
+141) ym_der — dropdown: mismos niveles que ym_izq.
+142) diag_etapa_der — dropdown {"I","II","III","IV"}. IF lateralidad 2/3.
+143) diag_subtipo_der — dropdown Required: mismos niveles que diag_subtipo. IF lateralidad 2/3.
+
+Biopsia quirúrgica
+144) biopsia_qx — yesno {"Sí","No"}.
+145) fecha_biopsia_qx — fecha "DD-MM-YYYY". IF biopsia_qx="Sí".
+146) informe_bp_qx — texto. IF biopsia_qx="Sí".
+
+Propuesta de tratamiento
+147) tto_intencion — radio Required {"Curativo","Prolongación sobrevida","Paliativo"}. IF lateralidad 1/3.
+148) tto_intencion_der — radio Required {"Curativo","Prolongación sobrevida","Paliativo"}. IF lateralidad 2/3.
+149) tto_qx — radio Required {"Sí","No"}. IF lateralidad 1/3.
+150) tto_tipoqx — dropdown Required si tto_qx="Sí": {"MP + BLC","MT + BLC","MP + TAD","MT + TAD","MP + Da","MRM","MP","MT","Da","Otro"}. IF tto_qx="Sí".
+151) tto_otraqx_izq — string Required. IF tto_tipoqx="Otro".
+152) tto_reconstrucc — radio Required {"Sí","No"}. IF lateralidad 1/3.
+153) tto_qx_der — radio Required {"Sí","No"}. IF lateralidad 2/3.
+154) tto_tipoqx_der — dropdown Required si tto_qx_der="Sí": mismo set que tto_tipoqx.
+155) tto_otraqx_der — string Required. IF tto_tipoqx_der="Otro".
+156) tto_reconstrucc_der — radio Required {"Sí","No"}. IF lateralidad 2/3.
+157) tto_rt — radio Required {"Sí","No","Por definir"}. IF lateralidad 1/3.
+158) tto_rt_der — radio Required {"Sí","No","Por definir"}. IF lateralidad 2/3.
+159) tto_qt — radio Required {"Sí","No","Por definir"}.
+160) tto_tipoqt — dropdown Required si tto_qt="Sí": {"AC+T","ACDD+T","ACDD+Carbotaxol","TCHP×6","TC","Capecitabina","TDM1","TH","Inhibidores de Ciclina","Otro"}.
+161) tto_otraqt — string Required. IF tto_tipoqt="Otro".
+162) tto_hormono — radio Required {"Sí","No"}.
+163) tto_tipohormono — dropdown si tto_hormono="Sí": {"Tamoxifeno","Inhibidores de Aromatasa + BO","Inhibidores de Aromatasa","Fulvestrant","Otros"}.
+164) tto_otrahormono — string Required. IF tto_tipohormono="Otros".
+165) tto_estudio — radio Required {"Sí","No"}.
+166) tto_ago — radio Required {"Sí","No"}.
+167) resumen_de_caso — texto (2–3 frases: edad, ECOG, lateralidad, hallazgos clave, TNM, subtipo, metástasis si aplica, intención terapéutica y tto propuesto).
+168) solicitud_de_comit_complete — dropdown {"Incomplete","Unverified","Complete"}.
+169) pdf_comite — null.
+170) extras_complete — dropdown {"Incomplete","Unverified","Complete"}.
+
+Validaciones cruzadas clave (además de IF):
+- Si diag_lateralidad="Bilateral" → completa también los campos duplicados y ambos lados.
+- Si hay metástasis por imágenes → diag_etapa o diag_etapa_der coherente con IV y cm_*/ym_*="M1".
+- Subtipo molecular y tto (QT/HT/Anti-HER2) deben ser plausibles (no obligatorio pero coherente).
+- Valores numéricos en rangos razonables (tamaños en mm, fechas plausible con edad, etc.).
+
+Entrega: Devuelve únicamente un objeto JSON válido con los 170 campos, sin comentarios ni texto adicional.

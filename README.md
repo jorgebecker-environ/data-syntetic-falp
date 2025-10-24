@@ -52,14 +52,6 @@ docker build -t datos-sinteticos:api .
 docker run --rm -p 8000:8000 -v ${PWD}\outputs:/app/outputs -v ${PWD}\src:/app/src -v ${PWD}\knowledge:/app/knowledge --env-file .env datos-sinteticos:api
 ```
 
-### Desarrollo Local (sin Docker)
-```powershell
-python -m venv .venv
-. .venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-uvicorn src.api:app --reload --host 0.0.0.0 --port 8000
-```
-
 ### Endpoints API:
 - **GET** `/opciones` → Lista elecciones disponibles
 - **POST** `/generate` → Genera datos sintéticos
@@ -103,6 +95,3 @@ curl -X POST http://localhost:8000/generate `
 ### Prompts y elecciones
 - `prompts/mapping.json` mapea elecciones a archivos de prompt.
 - Añade nuevos `.txt` y actualiza el mapeo para ampliar coberturas.
-
-### CLI (opcional)
-Sigue disponible el CLI con auto-nombrado y flags de variabilidad.
